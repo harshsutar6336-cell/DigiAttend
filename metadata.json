@@ -1,0 +1,6 @@
+{
+  "name": "DigiAttend",
+  "description": "Secure, real-time web attendance system with WiFi validation and anti-proxy security.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Information about secondary enrolled students, including account credentials and system-bound hardware fingerprinting details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID of the student document." },
+        "name": { "type": "string", "description": "Full name of the student." },
+        "rollNo": { "type": "string", "description": "Roll/Seat number in assigned class." },
+        "studentId": { "type": "string", "description": "Secure alphanumeric login ID, formatted as low-name@roll." },
+        "passwordHash": { "type": "string", "description": "Authenticating text password or hash." },
+        "plainPassword": { "type": "string", "description": "Human representation of password for secure classroom hand-out." },
+        "class": { "type": "string", "description": "Designated class standard identifier (e.g. TY-CS)." },
+        "division": { "type": "string", "description": "Classroom division/section name (e.g. A)." },
+        "deviceFingerprint": { "type": "string", "description": "Hardware fingerprinted token captured upon initial login." },
+        "deviceInfo": { "type": "string", "description": "General description and browser layout details of the user agent." },
+        "ipAddress": { "type": "string", "description": "Most recently tracked IP address of the student." },
+        "bssid": { "type": "string", "description": "BSSID of the WiFi route accessed." },
+        "ssid": { "type": "string", "description": "SSID of the WiFi name accessed." },
+        "isDisabled": { "type": "boolean", "description": "Safety indicator to block standard platform access." }
+      },
+      "required": ["uid", "name", "rollNo", "studentId", "passwordHash", "class", "division"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Seeded teacher and administrative details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "User ID of the teacher." },
+        "name": { "type": "string", "description": "Teacher display name." },
+        "email": { "type": "string", "description": "Official teacher email for authorization." },
+        "role": { "type": "string", "enum": ["teacher", "admin"], "description": "System operational role." },
+        "assignedClasses": {
+          "type": "array",
+          "description": "Scope of classes standard under supervisory control."
+        }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "5-minute active QR/WiFi validated attendance sessions spawned by teachers.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "description": "Unique session ID." },
+        "teacherId": { "type": "string", "description": "Spawning teacher unique ID." },
+        "class": { "type": "string", "description": "Target classroom grade." },
+        "division": { "type": "string", "description": "Target division/section." },
+        "subject": { "type": "string", "description": "Subject title or course code." },
+        "lecture": { "type": "string", "description": "Lecture topic/name." },
+        "startTime": { "type": "string", "format": "date-time", "description": "Session creation timestamp." },
+        "endTime": { "type": "string", "format": "date-time", "description": "Session deadline timestamp." },
+        "isActive": { "type": "boolean", "description": "Flag showing whether students can mark attendance." },
+        "manualClosed": { "type": "boolean", "description": "Indicates manually closed session early by teacher." }
+      },
+      "required": ["sessionId", "teacherId", "class", "division", "subject", "lecture", "startTime", "endTime", "isActive"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Strictly logged student attendance submission with WiFi/IP telemetry check details.",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "description": "Unique record identifier." },
+        "studentId": { "type": "string", "description": "Referencing student login identifier." },
+        "studentName": { "type": "string", "description": "Name of the presenting student." },
+        "rollNo": { "type": "string", "description": "Presenting student raw roll identifier." },
+        "sessionId": { "type": "string", "description": "Spawning attendance session identifier." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Verification submission timestamp." },
+        "networkVerified": { "type": "boolean", "description": "Determines if SSID and Gateway matched requirements." },
+        "deviceFingerprint": { "type": "string", "description": "Hardware fingerprinted token matched against bound profile." },
+        "deviceInfo": { "type": "string", "description": "Full device and browser information scanned." },
+        "ipAddress": { "type": "string", "description": "Verified client public IP." },
+        "ssid": { "type": "string", "description": "Network SSID registered." },
+        "bssid": { "type": "string", "description": "Network BSSID registered." },
+        "isSuspicious": { "type": "boolean", "description": "Security flag indicating a high-risk duplicate or mismatch check." },
+        "suspiciousReasons": {
+          "type": "array",
+          "description": "Specific list of matched violations or security anomalies."
+        }
+      },
+      "required": ["recordId", "studentId", "studentName", "rollNo", "sessionId", "timestamp", "networkVerified", "deviceFingerprint", "deviceInfo", "ipAddress", "ssid", "bssid", "isSuspicious"]
+    },
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Security configuration criteria of the school building networks and strict device binding rules.",
+      "type": "object",
+      "properties": {
+        "schoolWifiSSID": { "type": "string", "description": "Strict WiFi network SSID." },
+        "schoolWifiBSSID": { "type": "string", "description": "Strict BSSID MAC address check." },
+        "schoolGatewayIP": { "type": "string", "description": "Local campus router gateway IP." },
+        "ipSubnetRegex": { "type": "string", "description": "Campus IP check range regex." },
+        "schoolPublicIP": { "type": "string", "description": "Authorized exit static/public address or comma string ranges." },
+        "enforceWifi": { "type": "boolean", "description": "Requirement flag for campus WiFi match checks." },
+        "enforceDeviceBinding": { "type": "boolean", "description": "Requirement flag for single browser HW device profiling checks." },
+        "enforceVpnCheck": { "type": "boolean", "description": "Requirement flag checking for VPN/Proxy patterns." }
+      },
+      "required": ["schoolWifiSSID", "schoolWifiBSSID", "schoolGatewayIP", "schoolPublicIP", "enforceWifi", "enforceDeviceBinding", "enforceVpnCheck"]
+    },
+    "SecurityAlert": {
+      "title": "SecurityAlert",
+      "description": "High-risk anti-proxy or identity spoofing alarms logged to visual admin monitoring consoles.",
+      "type": "object",
+      "properties": {
+        "alertId": { "type": "string", "description": "Alert reference unique ID." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Trigger event timestamp." },
+        "studentId": { "type": "string", "description": "Incident student profile handle." },
+        "studentName": { "type": "string", "description": "Full name of flagged student." },
+        "type": { "type": "string", "enum": ["DEVICE_MISMATCH", "DUPLICATE_IP", "VPN_DETECTED", "WIFI_MISMATCH", "BSSID_MISMATCH"], "description": "Matched indicator flag." },
+        "details": { "type": "string", "description": "Expanded technical failure details." },
+        "sessionId": { "type": "string", "description": "Active session event trace." },
+        "class": { "type": "string", "description": "Incidental classroom descriptor." },
+        "subject": { "type": "string", "description": "Incident subject code." }
+      },
+      "required": ["alertId", "timestamp", "studentId", "studentName", "type", "details", "sessionId", "class", "subject"]
+    }
+  },
+  "firestore": {
+    "/students/{uid}": {
+      "schema": "Student",
+      "description": "Students collection."
+    },
+    "/teachers/{uid}": {
+      "schema": "Teacher",
+      "description": "Teachers / Admins collection."
+    },
+    "/sessions/{sessionId}": {
+      "schema": "AttendanceSession",
+      "description": "Attendance sessions."
+    },
+    "/records/{recordId}": {
+      "schema": "AttendanceRecord",
+      "description": "Student attendance checks."
+    },
+    "/settings/{settingsId}": {
+      "schema": "SchoolSettings",
+      "description": "System WiFi parameters. Typically settingsId is 'config'."
+    },
+    "/alerts/{alertId}": {
+      "schema": "SecurityAlert",
+      "description": "Security Alerts."
+    }
+  }
+}
